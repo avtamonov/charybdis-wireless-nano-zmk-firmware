@@ -15,6 +15,7 @@ from PySide6.QtWidgets import QApplication, QMenu, QMessageBox, QSystemTrayIcon,
 from legends import displayed
 
 WIDTH, HEIGHT = 1680, 850
+WINDOW_WIDTH_FACTOR = 0.9
 DEFAULT_OPACITY = 153
 BG = QColor(16, 22, 33, DEFAULT_OPACITY)
 TEXT = QColor("#edf3fc")
@@ -117,7 +118,7 @@ class Overlay(QWidget):
     def position(self):
         area = QApplication.primaryScreen().availableGeometry()
         scale = min(area.width() * .94 / WIDTH, area.height() * .92 / HEIGHT, 1.15)
-        self.resize(round(WIDTH * scale), round(HEIGHT * scale))
+        self.resize(round(WIDTH * scale * WINDOW_WIDTH_FACTOR), round(HEIGHT * scale))
         self.move(area.x() + (area.width() - self.width()) // 2,
                   area.y() + (area.height() - self.height()) // 2)
 
@@ -230,9 +231,6 @@ class Overlay(QWidget):
         for i, name in enumerate(self.data["layers"]):
             self.layer(p, name, 24 + (i % 3) * 550, 76 + (i // 3) * 356)
         self.combos(p, 1124, 432)
-        self.text(p, QRectF(26, 799, 1628, 29),
-                  "Нажатия и клики проходят сквозь окно  •  Все слои показаны постоянно  •  Русские подписи — стандартная раскладка Windows",
-                  10, MUTED)
         p.end()
 
 

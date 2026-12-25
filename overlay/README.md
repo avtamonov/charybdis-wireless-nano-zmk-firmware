@@ -29,7 +29,8 @@ before the firmware with F24 is flashed, and also provides Exit. Run only one
 instance. Hotkeys include available F24 modifier combinations and ignore key repeat.
 Windows-reserved combinations are skipped. All clicks
 pass through the window, which never takes keyboard focus. The window centers
-on the primary monitor and scales to its available area.
+on the primary monitor and scales to its available area. The whole reference
+is compressed horizontally by 10%; the global hint footer is omitted.
 
 `run.ps1` regenerates data directly from `config/keymap/qwerty.keymap`, using
 Keymap Drawer's parser, `config/qwerty.json` geometry and the existing legend
