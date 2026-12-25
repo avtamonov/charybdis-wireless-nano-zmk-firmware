@@ -3,7 +3,7 @@ layers:
   Base:
   - Q
   - W
-  - E
+  - {t: E, h: '`'}
   - R
   - T
   - Y
@@ -20,7 +20,7 @@ layers:
   - {t: J, h: RCTRL}
   - {t: K, h: RSHFT}
   - {t: L, h: RALT}
-  - {t: ;, h: LGUI}
+  - {t: ;, h: ''''}
   - Z
   - {t: X, h: Ctl+ X}
   - {t: C, h: Ctl+ C}
@@ -209,4 +209,4 @@ combos:
   k: Gui+ SPACE
   l: [Base]
 - p: [0, 4]
-  k: ZMK Studio
+  k: Layout Help
