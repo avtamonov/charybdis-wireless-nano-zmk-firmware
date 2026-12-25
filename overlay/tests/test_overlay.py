@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from app import Hotkeys, key_center
+from app import CARD_WIDTH, Hotkeys, key_center, key_rect
 from generate import generate
 from legends import annotate, displayed, variants
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
@@ -78,6 +78,15 @@ class DataTests(unittest.TestCase):
             self.assertLess(y, 4.3)
             for other_x, other_y in thumbs[i + 1:]:
                 self.assertGreater(abs(x - other_x), .95)
+
+    def test_compact_layout_preserves_key_shapes_without_overlap(self):
+        rects = [key_rect(pos, 0, 0) for pos in self.data["positions"]]
+        for i, rect in enumerate(rects):
+            self.assertEqual((rect.width(), rect.height()), (34, 41))
+            self.assertGreaterEqual(rect.left(), 0)
+            self.assertLessEqual(rect.right(), CARD_WIDTH)
+            for other in rects[i + 1:]:
+                self.assertFalse(rect.intersects(other))
 
 
 class ShiftTests(unittest.TestCase):

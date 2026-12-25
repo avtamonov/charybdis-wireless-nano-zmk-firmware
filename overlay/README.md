@@ -30,7 +30,9 @@ instance. Hotkeys include available F24 modifier combinations and ignore key rep
 Windows-reserved combinations are skipped. All clicks
 pass through the window, which never takes keyboard focus. The window centers
 on the primary monitor and scales to its available area. The whole reference
-is compressed horizontally by 10%; the global hint footer is omitted.
+uses a 10% narrower arrangement with smaller gaps between keyboard halves and
+narrower cards; fonts and keycaps keep their proportions. The global hint
+footer is omitted.
 
 `run.ps1` regenerates data directly from `config/keymap/qwerty.keymap`, using
 Keymap Drawer's parser, `config/qwerty.json` geometry and the existing legend

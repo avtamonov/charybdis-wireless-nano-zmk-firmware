@@ -14,8 +14,11 @@ from PySide6.QtGui import QAction, QColor, QFont, QIcon, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import QApplication, QMenu, QMessageBox, QSystemTrayIcon, QWidget
 from legends import displayed
 
-WIDTH, HEIGHT = 1680, 850
-WINDOW_WIDTH_FACTOR = 0.9
+REFERENCE_WIDTH = 1680
+WIDTH, HEIGHT = 1512, 850
+CARD_WIDTH = 476
+CARD_STEP = CARD_WIDTH + 18
+HALF_GAP_REDUCTION = 56
 DEFAULT_OPACITY = 153
 BG = QColor(16, 22, 33, DEFAULT_OPACITY)
 TEXT = QColor("#edf3fc")
@@ -41,6 +44,13 @@ def key_center(pos):
         dx, dy = x - px, y - py
         x, y = px + dx * math.cos(angle) - dy * math.sin(angle), py + dx * math.sin(angle) + dy * math.cos(angle)
     return x, y
+
+
+def key_rect(pos, card_x, card_y):
+    cx, cy = key_center(pos)
+    half_offset = HALF_GAP_REDUCTION if int(pos["col"]) >= 6 else 0
+    return QRectF(card_x + 32 + (cx - .5) * 36.2 - half_offset,
+                  card_y + 80 + (cy - .5) * 43, 34, 41)
 
 
 def asset_path() -> Path:
@@ -117,8 +127,8 @@ class Overlay(QWidget):
 
     def position(self):
         area = QApplication.primaryScreen().availableGeometry()
-        scale = min(area.width() * .94 / WIDTH, area.height() * .92 / HEIGHT, 1.15)
-        self.resize(round(WIDTH * scale * WINDOW_WIDTH_FACTOR), round(HEIGHT * scale))
+        scale = min(area.width() * .94 / REFERENCE_WIDTH, area.height() * .92 / HEIGHT, 1.15)
+        self.resize(round(WIDTH * scale), round(HEIGHT * scale))
         self.move(area.x() + (area.width() - self.width()) // 2,
                   area.y() + (area.height() - self.height()) // 2)
 
@@ -137,6 +147,10 @@ class Overlay(QWidget):
         if shift != self.shift_down:
             self.shift_down = shift
             self.update()
+
+    def viewport(self):
+        scale = min(self.width() / WIDTH, self.height() / HEIGHT)
+        return scale, (self.width() - WIDTH * scale) / 2, (self.height() - HEIGHT * scale) / 2
 
     @staticmethod
     def text(p, rect, text, size=13, color=TEXT, bold=False, align=Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, pixels=False):
@@ -157,7 +171,7 @@ class Overlay(QWidget):
         p.drawText(rect, align, text)
 
     def card(self, p, x, y, title, subtitle):
-        rect = QRectF(x, y, 532, 338)
+        rect = QRectF(x, y, CARD_WIDTH, 338)
         p.save()
         # Replace the alpha below each surface instead of stacking translucent
         # fills, which would otherwise make cards and keys almost opaque.
@@ -166,18 +180,16 @@ class Overlay(QWidget):
         p.setBrush(QColor(26, 35, 49, self.opacity))
         p.drawRoundedRect(rect, 14, 14)
         p.restore()
-        self.text(p, QRectF(x + 18, y + 10, 495, 30), title, 13, TEXT, True)
-        self.text(p, QRectF(x + 18, y + 43, 495, 24), subtitle, 9, MUTED)
+        self.text(p, QRectF(x + 18, y + 10, CARD_WIDTH - 36, 30), title, 13, TEXT, True)
+        self.text(p, QRectF(x + 18, y + 43, CARD_WIDTH - 36, 24), subtitle, 9, MUTED)
 
     def layer(self, p, name, x, y):
         self.card(p, x, y, TITLES[name], NOTES[name])
         for pos, item in zip(self.data["positions"], self.data["layers"][name], strict=True):
             tap, hold, ru = displayed(item, self.shift_down)
             # Use physical key centers. Thumb rotations are simplified to keep text horizontal.
-            cx, cy = key_center(pos)
-            xx = x + 17 + (cx - .5) * 36.2
-            yy = y + 80 + (cy - .5) * 43
-            r = QRectF(xx, yy, 34, 41)
+            r = key_rect(pos, x, y)
+            xx, yy = r.x(), r.y()
             active = bool(item["tap"] or item["hold"])
             p.save()
             p.setCompositionMode(QPainter.CompositionMode.CompositionMode_Source)
@@ -197,40 +209,43 @@ class Overlay(QWidget):
             footer = "C+A = Ctrl+Alt · USB: выход USB · BT 1–3: профиль · BT clear: очистить"
         elif name == "Base":
             footer = "Все 33 буквы: ё — держать Е/T · э — Ж/; · х — Щ/O · ъ — З/P"
-        self.text(p, QRectF(x + 18, y + 302, 496, 23), footer, 8, MUTED)
+        self.text(p, QRectF(x + 18, y + 302, CARD_WIDTH - 36, 23), footer, 8, MUTED)
 
     def combos(self, p, x, y):
         self.card(p, x, y, "COMBOS · одновременные нажатия", "Обозначения клавиш — по Base · иначе указано действие удержания")
         combos = self.data["combos"]
         for index, combo in enumerate(combos):
             yy = y + 78 + index * 19
-            self.text(p, QRectF(x + 18, yy, 150, 19), combo["keys"], 9, ACCENT, True)
+            self.text(p, QRectF(x + 18, yy, 132, 19), combo["keys"], 9, ACCENT, True)
             action = combo["action"]
             if combo["mode"]:
                 action += " · " + combo["mode"]
             if combo["layers"]:
                 action += " · только " + ", ".join(combo["layers"])
-            self.text(p, QRectF(x + 178, yy, 335, 19), action, 9)
-        self.text(p, QRectF(x + 18, y + 309, 496, 19),
+            self.text(p, QRectF(x + 158, yy, CARD_WIDTH - 176, 19), action, 9)
+        self.text(p, QRectF(x + 18, y + 309, CARD_WIDTH - 36, 19),
                   "Bootloader: Enter + Space после 2 с без нажатий", 8, HOLD)
 
     def paintEvent(self, event):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        p.scale(self.width() / WIDTH, self.height() / HEIGHT)
+        scale, dx, dy = self.viewport()
+        p.translate(dx, dy)
+        p.scale(scale, scale)
+        self.render_scale = (p.transform().m11(), p.transform().m22())
         p.setPen(QPen(QColor("#52657c"), 1))
         bg = QColor(BG)
         bg.setAlpha(self.opacity)
         p.setBrush(bg)
         p.drawRoundedRect(QRectF(1, 1, WIDTH - 2, HEIGHT - 2), 22, 22)
-        self.text(p, QRectF(26, 15, 850, 37), "CHARYBDIS / ПОДСКАЗКА", 21, TEXT, True)
+        self.text(p, QRectF(26, 15, 650, 37), "CHARYBDIS / ПОДСКАЗКА", 21, TEXT, True)
         if self.shift_down:
-            self.text(p, QRectF(790, 18, 200, 30), "SHIFT НАЖАТ", 12, HOLD, True)
-        self.text(p, QRectF(1030, 17, 622, 32), "Q + T  /  F24 — показать или скрыть", 12, ACCENT,
+            self.text(p, QRectF(680, 18, 200, 30), "SHIFT НАЖАТ", 12, HOLD, True)
+        self.text(p, QRectF(WIDTH - 600, 17, 574, 32), "Q + T  /  F24 — показать или скрыть", 12, ACCENT,
                   align=Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         for i, name in enumerate(self.data["layers"]):
-            self.layer(p, name, 24 + (i % 3) * 550, 76 + (i // 3) * 356)
-        self.combos(p, 1124, 432)
+            self.layer(p, name, 24 + (i % 3) * CARD_STEP, 76 + (i // 3) * 356)
+        self.combos(p, 24 + 2 * CARD_STEP, 432)
         p.end()
 
 
@@ -311,14 +326,15 @@ def main():
                 preview = overlay.grab()
                 assert preview.save(str(args.smoke_test))
                 image = preview.toImage()
-                sx = overlay.width() / WIDTH * preview.devicePixelRatio()
-                sy = overlay.height() / HEIGHT * preview.devicePixelRatio()
-                background_alpha = image.pixelColor(round(12 * sx), round(425 * sy)).alpha()
-                card_alpha = image.pixelColor(round(34 * sx), round(154 * sy)).alpha()
-                cx, cy = key_center(data["positions"][0])
-                key_x = 24 + 17 + (cx - .5) * 36.2 + 7
-                key_y = 76 + 80 + (cy - .5) * 43 + 5
-                key_alpha = image.pixelColor(round(key_x * sx), round(key_y * sy)).alpha()
+                scale, dx, dy = overlay.viewport()
+                ratio = preview.devicePixelRatio()
+                def alpha_at(x, y):
+                    return image.pixelColor(round((dx + x * scale) * ratio), round((dy + y * scale) * ratio)).alpha()
+                background_alpha = alpha_at(12, 425)
+                card_alpha = alpha_at(34, 154)
+                first_key = key_rect(data["positions"][0], 24, 76)
+                key_alpha = alpha_at(first_key.x() + 7, first_key.y() + 5)
+                assert abs(overlay.render_scale[0] - overlay.render_scale[1]) < 1e-9, "Non-uniform rendering stretched the text"
                 assert abs(background_alpha - overlay.opacity) <= 2, "Background alpha changed"
                 assert abs(card_alpha - overlay.opacity) <= 2, "Card fills accumulated opacity"
                 assert abs(key_alpha - overlay.key_opacity) <= 2, "Key fills accumulated opacity"
@@ -333,6 +349,7 @@ def main():
                           "combo_count": len(data["combos"]), "toggle_test": "passed"}
                 report["click_through_test"] = "passed"
                 report["surface_alpha"] = {"background": background_alpha, "card": card_alpha, "key": key_alpha}
+                report["render_scale"] = list(overlay.render_scale)
                 # Exercise the actual Windows hotkey delivery, including repeat.
                 u32 = hotkeys.user32
                 u32.keybd_event.argtypes = [wintypes.BYTE, wintypes.BYTE, wintypes.DWORD, ctypes.c_size_t]
