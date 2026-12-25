@@ -120,8 +120,8 @@ Rendered diagrams:
   `output/pdf/qwerty-a4.pdf`. The small blue legends on Base show the standard
   Russian host layout; they are not an extra firmware layer. The lower-right
   block embeds a Keymap Drawer diagram of typing combos, both Caret toggles,
-  and Double Shift, excluding the other layer toggles, bootloader, and ZMK
-  Studio. The source SVG is
+  Double Shift, and Layout Help, excluding the other layer toggles and
+  bootloader. The source SVG is
   `keymap-drawer/combos/qwerty.svg`. Pink keys on the layer cards are the
   held positions reported by Keymap Drawer for layer activation.
 
@@ -162,6 +162,26 @@ these controls.
 On the Base layer, press `F + J` together to send `Win + Space` and switch the
 host keyboard layout on Windows.
 Press `U + I` together to send two separate Shift taps, for IDE search.
+
+With the standard Russian Windows layout, all 33 Russian letters are available
+on Base: tap actions cover 29 letters; hold `O` for `х`, `P` for `ъ`, `E` for
+`ё`, and `;` for `э`. These hold actions send the unshifted US key positions
+`[`, `]`, grave and apostrophe respectively. With US host layout they type those
+punctuation characters. Holding `;` replaces its previous right-hand Win action;
+the left-hand Win on `A` is still available. Shift capitalizes the letters.
+
+The dongle's modifier icons are ordered Win, Alt, Shift, Ctrl, matching the left
+home row. Both local and GitHub firmware builds apply this order to the upstream
+display module after `west update`.
+
+Press `Q + T` together to send `F24`, reserved for toggling the desktop layout
+help overlay. The desktop app must handle one toggle per press, ignoring key
+repeat; the firmware only sends the key press and release. This replaces the
+former ZMK Studio unlock combo. Until the desktop app is installed and running,
+the combo only sends `F24` and does not display an overlay.
+
+The Windows overlay and local/GitHub Actions build instructions are in
+[`overlay/README.md`](overlay/README.md).
 
 Enter the Caret layer with either existing outer-key combo:
 

@@ -30,6 +30,7 @@ git config --global --add safe.directory /workspaces/zmk/zmk
 # Always update to fetch all modules and dependencies
 echo "🛠️  Updating west modules..."
 west update
+python3 "$REPO_ROOT/scripts/patch_dongle_modifiers.py" "$REPO_ROOT/zmk-dongle-display"
 
 # Set environment variables in the current shell
 echo "🛠️  Setting Zephyr build environment..."

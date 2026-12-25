@@ -9,3 +9,9 @@ zmk-pmw3610-driver/
 local-build/logs.txt
 scripts/__pycache__
 notes
+.venv-overlay/
+tmp/
+dist/
+overlay/__pycache__/
+overlay/tests/__pycache__/
+overlay/assets/

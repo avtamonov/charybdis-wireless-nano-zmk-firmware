@@ -1,0 +1,4 @@
+PySide6==6.12.1
+PyYAML==6.0.5
+keymap-drawer==0.23.0
+PyInstaller==6.22.3

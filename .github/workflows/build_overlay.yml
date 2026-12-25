@@ -1,0 +1,63 @@
+name: Build Windows Layout Help
+
+on:
+  push:
+    paths:
+      - 'overlay/**'
+      - 'config/keymap/qwerty.keymap'
+      - 'config/qwerty.json'
+      - 'keymap-drawer/config.yaml'
+      - '.github/workflows/build_overlay.yml'
+  pull_request:
+    paths:
+      - 'overlay/**'
+      - 'config/keymap/qwerty.keymap'
+      - 'config/qwerty.json'
+      - 'keymap-drawer/config.yaml'
+      - '.github/workflows/build_overlay.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: layout-help-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Windows x64 application
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          architecture: x64
+          cache: pip
+          cache-dependency-path: overlay/requirements.txt
+
+      - name: Install build dependencies
+        shell: pwsh
+        run: |
+          python -m venv .venv-overlay
+          ./.venv-overlay/Scripts/python.exe -m pip install -r overlay/requirements.txt
+
+      - name: Verify source data and hotkey error handling
+        shell: pwsh
+        run: ./.venv-overlay/Scripts/python.exe -X utf8 -m unittest discover -s overlay/tests
+
+      - name: Build application with current keymap
+        shell: pwsh
+        run: ./overlay/build.ps1
+
+      - name: Upload portable Windows application
+        uses: actions/upload-artifact@v4
+        with:
+          name: LayoutHelp-windows-x64
+          path: dist/LayoutHelp/
+          if-no-files-found: error
