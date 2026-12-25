@@ -38,7 +38,9 @@ the virtual environment and build output are ignored by Git.
 
 `app.py --opacity 190` adjusts background opacity (100–255, default 153).
 The default background opacity is about 60%, reduced by 30% from the initial
-85% opacity. Cards are also more transparent; active key labels stay legible.
+85% opacity. Cards use the same opacity as the background. Key surfaces are
+10 percentage points more opaque (about 70% by default), with fully opaque
+labels. Surface alpha is replaced rather than layered, preserving transparency.
 Small gold labels mean hold, blue labels are standard Russian host-layout
 legends, ▽ means fall through to a lower active layer, empty means no action.
 Thumb key labels remain horizontal for readability.

@@ -100,6 +100,7 @@ class Overlay(QWidget):
                          | Qt.WindowType.WindowDoesNotAcceptFocus)
         self.data = data
         self.opacity = opacity
+        self.key_opacity = min(255, opacity + 26)
         self.shift_down = False
         self.user32 = ctypes.WinDLL("user32", use_last_error=True)
         self.user32.GetAsyncKeyState.argtypes = [ctypes.c_int]
@@ -156,9 +157,14 @@ class Overlay(QWidget):
 
     def card(self, p, x, y, title, subtitle):
         rect = QRectF(x, y, 532, 338)
+        p.save()
+        # Replace the alpha below each surface instead of stacking translucent
+        # fills, which would otherwise make cards and keys almost opaque.
+        p.setCompositionMode(QPainter.CompositionMode.CompositionMode_Source)
         p.setPen(QPen(QColor("#3a485c"), 1))
-        p.setBrush(QColor(26, 35, 49, 95))
+        p.setBrush(QColor(26, 35, 49, self.opacity))
         p.drawRoundedRect(rect, 14, 14)
+        p.restore()
         self.text(p, QRectF(x + 18, y + 10, 495, 30), title, 13, TEXT, True)
         self.text(p, QRectF(x + 18, y + 43, 495, 24), subtitle, 9, MUTED)
 
@@ -172,9 +178,13 @@ class Overlay(QWidget):
             yy = y + 80 + (cy - .5) * 43
             r = QRectF(xx, yy, 34, 41)
             active = bool(item["tap"] or item["hold"])
-            p.setBrush(QColor("#26374b") if active else QColor(28, 38, 52, 98))
+            p.save()
+            p.setCompositionMode(QPainter.CompositionMode.CompositionMode_Source)
+            p.setBrush(QColor(38, 55, 75, self.key_opacity) if active
+                       else QColor(28, 38, 52, self.key_opacity))
             p.setPen(QPen(QColor("#526a83") if item["type"] == "held" else QColor("#3a4b60"), 1))
             p.drawRoundedRect(r, 5, 5)
+            p.restore()
             self.text(p, QRectF(xx + 2, yy + 1, 30, 11), hold, 9, HOLD,
                       align=Qt.AlignmentFlag.AlignCenter, pixels=True)
             self.text(p, QRectF(xx + 2, yy + 12, 30, 18), tap, 14,
@@ -300,7 +310,20 @@ def main():
                 center = overlay.geometry().center()
                 hit = hotkeys.user32.WindowFromPoint(wintypes.POINT(center.x(), center.y()))
                 assert hit != int(overlay.winId()), "Overlay intercepted window hit testing"
-                assert overlay.grab().save(str(args.smoke_test))
+                preview = overlay.grab()
+                assert preview.save(str(args.smoke_test))
+                image = preview.toImage()
+                sx = overlay.width() / WIDTH * preview.devicePixelRatio()
+                sy = overlay.height() / HEIGHT * preview.devicePixelRatio()
+                background_alpha = image.pixelColor(round(12 * sx), round(425 * sy)).alpha()
+                card_alpha = image.pixelColor(round(34 * sx), round(154 * sy)).alpha()
+                cx, cy = key_center(data["positions"][0])
+                key_x = 24 + 17 + (cx - .5) * 36.2 + 7
+                key_y = 76 + 80 + (cy - .5) * 43 + 5
+                key_alpha = image.pixelColor(round(key_x * sx), round(key_y * sy)).alpha()
+                assert abs(background_alpha - overlay.opacity) <= 2, "Background alpha changed"
+                assert abs(card_alpha - overlay.opacity) <= 2, "Card fills accumulated opacity"
+                assert abs(key_alpha - overlay.key_opacity) <= 2, "Key fills accumulated opacity"
                 overlay.toggle()
                 assert not overlay.isVisible()
                 overlay.toggle()
@@ -311,6 +334,7 @@ def main():
                           "size": [overlay.width(), overlay.height()], "layers": list(data["layers"]),
                           "combo_count": len(data["combos"]), "toggle_test": "passed"}
                 report["click_through_test"] = "passed"
+                report["surface_alpha"] = {"background": background_alpha, "card": card_alpha, "key": key_alpha}
                 # Exercise the actual Windows hotkey delivery, including repeat.
                 u32 = hotkeys.user32
                 u32.keybd_event.argtypes = [wintypes.BYTE, wintypes.BYTE, wintypes.DWORD, ctypes.c_size_t]
