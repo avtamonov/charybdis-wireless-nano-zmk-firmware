@@ -152,7 +152,6 @@ path.combo { stroke: #7f7f7f; }
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="20" y="-18" class="key ru" data-russian-legend="true" style="font-size:10px;text-anchor:end;fill:#126CA0">у</text>
 <text x="0" y="0" class="key tap">E</text>
-<text x="0" y="24" class="key hold">`</text>
 </g>
 <g transform="translate(196, 35)" class="key keypos-3">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
@@ -163,6 +162,7 @@ path.combo { stroke: #7f7f7f; }
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="20" y="-18" class="key ru" data-russian-legend="true" style="font-size:10px;text-anchor:end;fill:#126CA0">е</text>
 <text x="0" y="0" class="key tap">T</text>
+<text x="0" y="24" class="key hold">`</text>
 </g>
 <g transform="translate(476, 35)" class="key keypos-5">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
