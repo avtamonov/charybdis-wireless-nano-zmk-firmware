@@ -164,7 +164,7 @@ host keyboard layout on Windows.
 Press `U + I` together to send two separate Shift taps, for IDE search.
 
 With the standard Russian Windows layout, all 33 Russian letters are available
-on Base: tap actions cover 29 letters; hold `O` for `х`, `P` for `ъ`, `E` for
+on Base: tap actions cover 29 letters; hold `O` for `х`, `P` for `ъ`, `T` (Russian `Е`) for
 `ё`, and `;` for `э`. These hold actions send the unshifted US key positions
 `[`, `]`, grave and apostrophe respectively. With US host layout they type those
 punctuation characters. Holding `;` replaces its previous right-hand Win action;

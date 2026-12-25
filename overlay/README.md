@@ -36,7 +36,9 @@ Keymap Drawer's parser, `config/qwerty.json` geometry and the existing legend
 configuration. Restart the source app after keymap changes. Generated assets,
 the virtual environment and build output are ignored by Git.
 
-`app.py --opacity 190` adjusts background opacity (100–255, default 218).
+`app.py --opacity 190` adjusts background opacity (100–255, default 153).
+The default background opacity is about 60%, reduced by 30% from the initial
+85% opacity. Cards are also more transparent; active key labels stay legible.
 Small gold labels mean hold, blue labels are standard Russian host-layout
 legends, ▽ means fall through to a lower active layer, empty means no action.
 Thumb key labels remain horizontal for readability.
@@ -45,7 +47,7 @@ The overlay reads the current Shift modifier from Windows while visible,
 without taking focus. Letters and punctuation update on press and release;
 symbols that already encode Shift (such as EXCL) stay shifted. Russian legends
 also appear on hold actions and Symbol. All 33 Russian letters are accessible
-on Base: hold E for ё, ; for э, O for х and P for ъ. Without Shift they are lower
+on Base: hold Russian Е / US T for ё, ; for э, O for х and P for ъ. Without Shift they are lower
 case. These are standard US and Russian layout legends; custom host layouts,
 Caps Lock and application-specific remaps are not interpreted.
 

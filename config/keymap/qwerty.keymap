@@ -214,7 +214,7 @@
         Base {
             display-name = "Base";
             bindings = <
-&kp Q        &kp W        &mt GRAVE E   &kp R         &kp T             &kp Y           &kp U          &kp I          &mt LEFT_BRACKET O  &mt RIGHT_BRACKET P
+&kp Q        &kp W        &kp E         &kp R         &mt GRAVE T       &kp Y           &kp U          &kp I          &mt LEFT_BRACKET O  &mt RIGHT_BRACKET P
 &hml LGUI A  &hml LALT S  &hml LSHFT D  &hml LCTRL F  &kp G             &kp H           &hmr RCTRL J    &hmr RSHFT K   &hmr RALT L   &mt SINGLE_QUOTE SEMI
 &kp Z        &mt LC(X) X  &mt LC(C) C   &kp V         &mt LC(V) B       &kp N           &kp M          &kp COMMA      &kp DOT       &kp FSLH
                             &kp LCTRL     &mo SYMBOL    &kp ENTER         &lt NUMBER SPACE  &kp BSPC

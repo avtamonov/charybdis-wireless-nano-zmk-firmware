@@ -15,7 +15,8 @@ from PySide6.QtWidgets import QApplication, QMenu, QMessageBox, QSystemTrayIcon,
 from legends import displayed
 
 WIDTH, HEIGHT = 1680, 850
-BG = QColor(16, 22, 33, 218)
+DEFAULT_OPACITY = 153
+BG = QColor(16, 22, 33, DEFAULT_OPACITY)
 TEXT = QColor("#edf3fc")
 MUTED = QColor("#9eacc2")
 ACCENT = QColor("#80c9ff")
@@ -93,7 +94,7 @@ class Hotkeys(QAbstractNativeEventFilter):
 
 
 class Overlay(QWidget):
-    def __init__(self, data, opacity=218):
+    def __init__(self, data, opacity=DEFAULT_OPACITY):
         super().__init__(None, Qt.WindowType.FramelessWindowHint | Qt.WindowType.Tool
                          | Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.WindowTransparentForInput
                          | Qt.WindowType.WindowDoesNotAcceptFocus)
@@ -156,7 +157,7 @@ class Overlay(QWidget):
     def card(self, p, x, y, title, subtitle):
         rect = QRectF(x, y, 532, 338)
         p.setPen(QPen(QColor("#3a485c"), 1))
-        p.setBrush(QColor(26, 35, 49, 135))
+        p.setBrush(QColor(26, 35, 49, 95))
         p.drawRoundedRect(rect, 14, 14)
         self.text(p, QRectF(x + 18, y + 10, 495, 30), title, 13, TEXT, True)
         self.text(p, QRectF(x + 18, y + 43, 495, 24), subtitle, 9, MUTED)
@@ -171,7 +172,7 @@ class Overlay(QWidget):
             yy = y + 80 + (cy - .5) * 43
             r = QRectF(xx, yy, 34, 41)
             active = bool(item["tap"] or item["hold"])
-            p.setBrush(QColor("#26374b") if active else QColor(28, 38, 52, 140))
+            p.setBrush(QColor("#26374b") if active else QColor(28, 38, 52, 98))
             p.setPen(QPen(QColor("#526a83") if item["type"] == "held" else QColor("#3a4b60"), 1))
             p.drawRoundedRect(r, 5, 5)
             self.text(p, QRectF(xx + 2, yy + 1, 30, 11), hold, 9, HOLD,
@@ -184,7 +185,7 @@ class Overlay(QWidget):
         if name == "Function":
             footer = "C+A = Ctrl+Alt · USB: выход USB · BT 1–3: профиль · BT clear: очистить"
         elif name == "Base":
-            footer = "Все 33 буквы: ё — держать E · э — держать ; · х — O · ъ — P"
+            footer = "Все 33 буквы: ё — держать Е/T · э — Ж/; · х — Щ/O · ъ — З/P"
         self.text(p, QRectF(x + 18, y + 302, 496, 23), footer, 8, MUTED)
 
     def combos(self, p, x, y):
@@ -243,7 +244,7 @@ def icon():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--show", action="store_true", help="Show overlay immediately")
-    parser.add_argument("--opacity", type=int, default=218, choices=range(100, 256), metavar="100..255")
+    parser.add_argument("--opacity", type=int, default=DEFAULT_OPACITY, choices=range(100, 256), metavar="100..255")
     parser.add_argument("--smoke-test", type=Path, help="Save a preview and native-window checks, then exit")
     args = parser.parse_args()
     if sys.platform != "win32":
